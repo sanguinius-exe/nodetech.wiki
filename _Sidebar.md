@@ -1,6 +1,6 @@
 **nodetech**
 
-- [[NodeTech]]
+- [[Home]]
 - [[Getting Started]]
 - [[Commands]]
 - [[Divisions and Military]]

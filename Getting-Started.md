@@ -58,13 +58,12 @@ Nodes exist independently of countries until you assign one — `setcountry` is 
 
 ```
 seteconomy tile_1 500
-seteconomygrowth tile_1 0.05
 setpopulation tile_1 10000
 setpopgrowth tile_1 0.03
 build tile_1 factory
 ```
 
-A country's GDP/population aren't tracked directly — they're the sum of whatever its nodes report. `view tile_1` will show you the node's current stats, including its *projected* growth rate (a separate, simulation-derived forecast — see [[Growth and Projections]]).
+A country's GDP/population aren't tracked directly — they're the sum of whatever its nodes report. There's no command to set a node's economic growth rate — it's calculated automatically each year from GDP per capita and buildings (see [[Growth and Projections]]). `view tile_1` will show you the node's current stats, including that calculated economic growth rate and a separate population growth forecast.
 
 ### 5. Raise a military
 

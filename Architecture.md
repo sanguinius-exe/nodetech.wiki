@@ -19,7 +19,7 @@ The dependency graph is strictly one-way and acyclic: `division.py` depends on n
 - **`Division`** — the smallest military unit: name, ID, type, manpower, supply requirement, morale, and an optional location. `AirForceDivision` is a genuine subclass adding aircraft-specific fields — see [[Divisions and Military]].
 - **`MilitaryDeployment`** — a country's divisions on one specific node. A node can hold several (one per country present).
 - **`Node`** — a map tile: terrain, controlling country (or none), connections to other nodes, enabled buildings, economic/population figures and their growth rates, and the deployments stationed there. See [[Growth and Projections]] for the simulation math.
-- **`Country`** — a name, a list of node IDs it controls, a government type, and several *cached* fields (GDP, population, projected growth rates) that are recalculated from its nodes rather than tracked independently. See [[Growth and Projections]] for why these are snapshots, not live values.
+- **`Country`** — a name, a list of node IDs it controls, a government type, and several *cached* fields (GDP, population, economic growth rate, projected population growth) that are recalculated from its nodes rather than tracked independently. See [[Growth and Projections]] for why these are snapshots, not live values.
 - **`World`** (in `main.py`) — the single in-memory container for one session: a dict of nodes, a dict of countries, the current year, and the last save path used.
 
 All of these are plain `@dataclass`es with public fields, plus `get_*` accessor methods that exist by convention rather than for real encapsulation — code throughout the project reads/writes fields directly just as often as it calls the getters.

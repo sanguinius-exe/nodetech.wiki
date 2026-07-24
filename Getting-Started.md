@@ -63,9 +63,18 @@ setpopgrowth tile_1 0.03
 build tile_1 factory
 ```
 
-A country's GDP/population aren't tracked directly — they're the sum of whatever its nodes report. There's no command to set a node's economic growth rate — it's calculated automatically each year from GDP per capita and buildings (see [[Growth and Projections]]). `view tile_1` will show you the node's current stats, including that calculated economic growth rate and a separate population growth forecast.
+A country's GDP/population aren't tracked directly — they're the sum of whatever its nodes report. There's no command to set a node's economic growth rate — it's calculated live from GDP per capita and buildings, and updates instantly every time you check (see [[Growth and Projections]]). `view tile_1` will show you the node's current stats, including that calculated economic growth rate and a separate population growth forecast.
 
-### 5. Raise a military
+### 5. Add a resource and an extraction site
+
+```
+addresource tile_1 oil_gas
+build-extraction tile_1 oil_rig
+```
+
+Extraction sites need their matching resource present first — `build-extraction tile_1 oil_rig` would have been rejected before the `addresource` line. Once built, an extraction site gives a much bigger boost to economic growth than an ordinary building — see [[Growth and Projections]].
+
+### 6. Raise a military
 
 ```
 create-division "Fedran Republic" "1st Infantry" infantry 5000 12.5
@@ -80,7 +89,7 @@ deploy tile_1 "Fedran Republic" "2nd Artillery" artillery 300 10
 
 See [[Divisions and Military]] for the reserve system and the air force subtype.
 
-### 6. Let time pass
+### 7. Let time pass
 
 ```
 advance-year
@@ -88,9 +97,9 @@ world status
 projections
 ```
 
-`advance-year` grows every node's population/economy and refreshes every country's aggregate stats. `world status` and `projections` give you a country-by-country overview afterward. If you change something mid-year (like `seteconomy`) and want the country totals to reflect it *without* advancing the year, use `forceupdate`.
+`advance-year` grows every node's population/economy and refreshes every country's cached GDP/population totals. `world status` and `projections` give you a country-by-country overview afterward. Growth rates (`projections`) are always live and don't need this — but GDP/population totals (`world status`) do; if you change something mid-year (like `seteconomy`) and want those totals to reflect it *without* advancing the year, use `forceupdate`.
 
-### 7. Save your progress
+### 8. Save your progress
 
 ```
 save

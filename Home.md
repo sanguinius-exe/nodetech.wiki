@@ -9,14 +9,14 @@ This is a proof-of-concept for the underlying data model and simulation rules, n
 - **[[Getting Started]]** — install it, run it, and play through your first few minutes: create a world, found a country, claim some territory, and advance a year.
 - **[[Commands]]** — the full command reference, grouped by category.
 - **[[Divisions and Military]]** — how military divisions work: names vs. IDs, the reserve system, and the air force subtype.
-- **[[Growth and Projections]]** — how population and economic growth are simulated, and how "projected growth rate" is calculated from GDP per capita.
+- **[[Growth and Projections]]** — how population and economic growth are simulated live from GDP per capita, buildings, and resource extraction sites.
 - **[[Save System]]** — the JSON save format, where save files live, and how loading/saving actually works under the hood.
 - **[[Architecture]]** — the module layout, data model, and design decisions, for anyone extending the code.
 - **[[Known Limitations]]** — an honest list of what's modeled as data but not yet wired into any gameplay logic.
 
 ## The mental model, in one paragraph
 
-The world is a graph of **Nodes** (map tiles) — each with terrain, population, an economy, and optional buildings. A **Country** doesn't own tiles directly so much as it *claims* a list of them, and its GDP/population are simply the sum of what its nodes are producing. **Divisions** (regular or air force) are military units that either sit in a country's reserve (unassigned) or are stationed on a specific node. Time moves forward one `advance-year` at a time, compounding every node's growth and refreshing every country's aggregate stats. Everything lives in memory for one session and is only written to disk when you explicitly `save`.
+The world is a graph of **Nodes** (map tiles) — each with terrain, population, an economy, optional buildings, and resources you can build extraction sites on for a big economic boost. A **Country** doesn't own tiles directly so much as it *claims* a list of them, and its GDP/population are simply the sum of what its nodes are producing. **Divisions** (regular or air force) are military units that either sit in a country's reserve (unassigned) or are stationed on a specific node. Time moves forward one `advance-year` at a time, compounding every node's economy and population; growth rates themselves are always calculated live, no advancing required. Everything lives in memory for one session and is only written to disk when you explicitly `save`.
 
 ## Repository
 

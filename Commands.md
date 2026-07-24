@@ -15,25 +15,25 @@ Commands are parsed with shell-style quoting, so multi-word arguments (like a co
 
 Start here: create a new world, or load one you already have. See [[Save System]] for the file format and folder layout.
 
-| Command                              | Description                                                            |
-| ------------------------------------ | ---------------------------------------------------------------------- |
-| `new-world <name>`                   | Create a fresh world and save it as `<name>.json`                      |
-| `open <name or path>`                | Load a world from a save file, replacing the current one               |
-| `list-worlds`                        | List all saved worlds                                                  |
-| `rename-world <old_name> <new_name>` | Rename a saved world                                                   |
-| `save [name or path]`                | Save the world to a file; reuses the last opened/saved path if omitted |
+| Command                              | Description                                                                                            |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `new-world <name> [start_year]`      | Create a fresh world and save it as `<name>.json`, optionally starting at a given year (defaults to 0) |
+| `open <name or path>`                | Load a world from a save file, replacing the current one                                               |
+| `list-worlds`                        | List all saved worlds                                                                                  |
+| `rename-world <old_name> <new_name>` | Rename a saved world                                                                                   |
+| `save [name or path]`                | Save the world to a file; reuses the last opened/saved path if omitted                                 |
 
 ## Countries
 
 Once you have a world loaded, start a country.
 
-| Command                                | Description                                       |
-| -------------------------------------- | ------------------------------------------------- |
-| `create-country <name> [government]`   | Create a new country                              |
-| `view-country <name>`                  | View details of a country                         |
-| `list-countries`                       | List all countries                                |
-| `setgovernment <country> <government>` | Set a country's government type                   |
-| `country-status <country>`             | Show a country's GDP, population, and other stats |
+| Command                                | Description                                                                                              |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `create-country <name> [government]`   | Create a new country                                                                                     |
+| `view-country <name>`                  | View a country's GDP, population, and growth rates (live, summed from its nodes), and its division count |
+| `list-countries`                       | List all countries                                                                                       |
+| `setgovernment <country> <government>` | Set a country's government type                                                                          |
+| `country-status <country>`             | Show a country's GDP, population, and other stats                                                        |
 
 ## Nodes
 
@@ -52,8 +52,14 @@ Nodes are the map tiles a country controls, and where its economy, population, a
 | `seteconomy <id> <output>`        | Set a node's economic output                                                               |
 | `build <id> <building>`           | Enable a building                                                                          |
 | `unbuild <id> <building>`         | Disable a building                                                                         |
+| `addresource <id> <resource>`     | Add a resource to a node                                                                   |
+| `removeresource <id> <resource>`  | Remove a resource from a node                                                              |
+| `build-extraction <id> <site>`    | Build an extraction site — only allowed if the node has the resource that site requires    |
+| `unbuild-extraction <id> <site>`  | Remove an extraction site                                                                  |
 
-A node's **economic growth rate isn't set manually** — see [[Growth and Projections]] for how it's calculated automatically each year from GDP per capita and buildings.
+A node's **economic growth rate isn't set manually** — see [[Growth and Projections]] for how it's calculated live from GDP per capita, buildings, and extraction sites.
+
+**Resources** (`BASIC_MATERIALS`, `RARE_EARTH_METALS`, `OIL_GAS`) represent what a node has naturally. **Extraction sites** (`BASIC_MATERIALS_MINE`, `RARE_EARTH_MINE`, `OIL_RIG`) are structures you build to exploit a resource — each requires its matching resource to already be present on the node — and once built, give a much larger economic growth boost than an ordinary building.
 
 ## Military
 
@@ -72,21 +78,23 @@ See [[Divisions and Military]] for a deeper explanation of names vs. IDs, the re
 
 See [[Growth and Projections]] for how the growth math and projections actually work.
 
-| Command           | Description                                                                                              |
-| ----------------- | -------------------------------------------------------------------------------------------------------- |
-| `world status`    | List every country with its GDP and population                                                           |
-| `world divisions` | List every country's divisions (deployed and in reserve), grouped by country                             |
-| `projections`     | List every country's economic growth rate and projected population growth rate                           |
-| `advance-year`    | Advance the game by one year                                                                             |
-| `forceupdate`     | Recalculate every country's GDP, population, and growth rates from its nodes, without advancing the year |
+| Command           | Description                                                                                                                                   |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `world status`    | List every country with its GDP and population                                                                                                |
+| `world divisions` | List every country's divisions (deployed and in reserve), grouped by country                                                                  |
+| `projections`     | List every country's economic growth rate and projected population growth rate (calculated live)                                              |
+| `advance-year`    | Advance the game by one year                                                                                                                  |
+| `forceupdate`     | Recalculate every country's GDP and population from its nodes, without advancing the year (growth rates are already live and don't need this) |
 
 ## Reference lists
 
 Lookup tables for valid values used by the commands above.
 
-| Command          | Description                     |
-| ---------------- | ------------------------------- |
-| `buildings`      | List available building types   |
-| `terrains`       | List available terrain types    |
-| `division-types` | List available division types   |
-| `governments`    | List available government types |
+| Command            | Description                          |
+| ------------------ | ------------------------------------ |
+| `buildings`        | List available building types        |
+| `resources`        | List available resource types        |
+| `extraction-sites` | List available extraction site types |
+| `terrains`         | List available terrain types         |
+| `division-types`   | List available division types        |
+| `governments`      | List available government types      |

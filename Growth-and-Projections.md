@@ -25,14 +25,14 @@ Both economic growth and the population growth *forecast* are derived from a nod
 | Economic growth | 1.5% | 5% |
 | Population growth (forecast only) | 0.5% | 3.5% |
 
-The curve is an asymptotic saturation function:
+The curve is an **S-curve** (a logistic function) in GDP per capita, transitioning mainly between **200** and **1500**:
 
 ```
-saturation = gdp_per_capita / (gdp_per_capita + SCALE)
-base_rate  = ceiling - (ceiling - floor) * saturation
+sigmoid   = 1 / (1 + e^(-(gdp_per_capita - MIDPOINT) / STEEPNESS))
+base_rate = ceiling - (ceiling - floor) * sigmoid
 ```
 
-As `gdp_per_capita` approaches 0, `saturation` approaches 0 and the base rate approaches the *ceiling* (a poor node has lots of theoretical room to grow). As it grows large, `saturation` approaches 1 and the base rate approaches the *floor* (a wealthy node's growth naturally plateaus). `SCALE` is a calibration constant (`0.1`) representing the GDP/capita at which the curve sits exactly halfway between floor and ceiling — a placeholder until the game settles on a real economic scale.
+Below a GDP per capita of roughly 200, a node sits near the *ceiling* (lots of room to grow). Above roughly 1500, it sits near the *floor* (a wealthy node's growth has plateaued). In between, the rate slides smoothly along the S — steepest right around the midpoint (850, exactly halfway between floor and ceiling), gentler near the two ends. `MIDPOINT` (850) and `STEEPNESS` (325, a quarter of the 200–1500 span) are calibration constants, tunable alongside whatever scale `economic_output` ends up using.
 
 On top of the base rate, each enabled building nudges the rate up or down by a fixed amount (e.g. `FACTORY` boosts economic growth but slightly dampens the population forecast, `HOSPITAL` boosts the population forecast). The result is re-clamped back into the floor/ceiling range afterward, so no combination of buildings can push a rate outside the intended band.
 

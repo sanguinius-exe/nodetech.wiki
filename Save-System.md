@@ -1,0 +1,73 @@
+# Save System
+
+## Where files live
+
+```
+DEFAULT_SAVE_DIR = ~/proppunk game files
+```
+
+`new-world`, `open`, `save`, `list-worlds`, and `rename-world` all accept a **bare name** (e.g. `alpha`) instead of a full path. A bare name is automatically resolved to `~/proppunk game files/alpha.json` — the folder is created automatically the first time it's needed, so every world you create ends up grouped together in one place.
+
+If you pass something containing a path separator (or an absolute path) instead, it's used exactly as given — that's the escape hatch for saving/loading outside the managed folder, e.g. `save /tmp/backup.json`.
+
+## The save/load flow
+
+- `new-world <name>` clears the currently running world back to empty (no nodes, no countries, year `0`) and immediately writes it to `<name>.json` — so the file exists on disk right away, not just after your first manual `save`.
+- `open <name or path>` reads a file and replaces everything in the currently running world with what's in it — nodes, countries, and the year. It also remembers the path, so a bare `save` afterward knows where to write.
+- `save [name or path]` writes the current world's full state, overwriting whatever's already there. With no argument, it reuses whatever path `open`/`new-world`/the last `save` used.
+- `list-worlds` lists every `.json` file's name (no extension) inside the save folder.
+- `rename-world <old_name> <new_name>` renames the file on disk. If the world you're currently playing happens to be the one you renamed, it keeps tracking the new path automatically.
+
+## The file format
+
+A save file is one JSON object with three top-level keys: `year`, `nodes`, and `countries`.
+
+```jsonc
+{
+  "year": 2,
+  "nodes": {
+    "tile_1": {
+      "id": "tile_1", "country": "Fedran Republic", "terrain": "HILLS",
+      "connected_tiles": ["tile_2"],
+      "building_options": [true, false, false, false, false, false, false, false],
+      "economic_output": 550.0, "economic_growth_rate": 0.1,
+      "population": 10500, "population_growth_rate": 0.05,
+      "projected_economic_growth_rate": 0.038, "projected_population_growth_rate": 0.025,
+      "military_deployments": [
+        {
+          "country": "Fedran Republic",
+          "divisions": [
+            {
+              "id": "Fedran Republic_div_1", "name": "1st Infantry", "division_type": "INFANTRY",
+              "manpower": 5000, "supply_requirement": 12.5, "morale": 100.0, "location": "tile_1"
+            },
+            {
+              "id": "Fedran Republic_div_2", "name": "1st Air Wing", "division_type": "AIR_FORCE",
+              "manpower": 400, "supply_requirement": 18.0, "morale": 100.0, "location": "tile_1",
+              "aircraft_type": "F-16", "equipment_rating": 8.5, "aircraft_count": 24, "range": 1200.0
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "countries": {
+    "Fedran Republic": {
+      "name": "Fedran Republic", "nodes": ["tile_1"], "government_type": "MONARCHY",
+      "treasury": 0.0, "stability": 50.0,
+      "economic_output": 550.0, "population": 10500,
+      "projected_economic_growth_rate": 0.038, "projected_population_growth_rate": 0.025,
+      "reserve_divisions": []
+    }
+  }
+}
+```
+
+A few things worth knowing if you're hand-editing a save file or writing tooling against it:
+
+- **Enums are stored by name**, not number (`"HILLS"`, not `3`) — this survives reordering the enum definitions in code, but renaming a value (e.g. `HILLS` → `HIGHLANDS`) will break every save file that used the old name, since there's no migration layer.
+- **`building_options` is positional**, not a set of names — index `n` corresponds to the `n`th building type in declaration order. Adding/removing/reordering building types shifts every existing save file's flags out of alignment.
+- **An air force division's extra fields (`aircraft_type`, `equipment_rating`, `aircraft_count`, `range`) only appear when `division_type` is `"AIR_FORCE"`** — that field is what the loader branches on to decide whether to reconstruct a plain division or an air force one.
+- **Newer fields degrade gracefully**: `name`, the `projected_*_growth_rate` fields, and `reserve_divisions` all have sensible defaults if missing, so a save file from before those existed will still load. Fields that were part of the format from the start don't have this safety net — a save missing one of those fails to load with a clear error rather than silently producing broken data.
+
+See [[Architecture]] for the code-level details of how this is implemented (`database.py`).

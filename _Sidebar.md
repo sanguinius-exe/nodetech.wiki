@@ -3,6 +3,7 @@
 - [[Home]]
 - [[Getting Started]]
 - [[Commands]]
+- [[World Grid]]
 - [[Divisions and Military]]
 - [[Growth and Projections]]
 - [[Save System]]

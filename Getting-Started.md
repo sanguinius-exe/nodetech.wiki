@@ -23,6 +23,8 @@ python3 -m venv .venv
 
 Once installed, activate the virtual environment (`source .venv/bin/activate`) and you can just type `nodetech` from anywhere in the project.
 
+Tab-completion works for commands and most arguments (node IDs, country names, enum values, saved world names) when run in a real terminal — it won't do anything if you're piping commands in instead of typing them.
+
 ## A first session
 
 This walks through the natural order of things: start a world, found a country, claim territory, build it up, raise a military, and let time pass. See [[Commands]] for the full reference — this page is just a guided first pass.
@@ -30,10 +32,10 @@ This walks through the natural order of things: start a world, found a country, 
 ### 1. Start or load a world
 
 ```
-new-world alpha
+new-world alpha 10 10
 ```
 
-This creates a fresh, empty world and saves it as `alpha.json` in `~/proppunk game files/` (see [[Save System]]). If you already have a world, use `open alpha` instead. `list-worlds` shows everything you've got saved.
+This creates a fresh, empty 10x10-grid world and saves it as `alpha.json` in `~/proppunk game files/` (see [[Save System]]). If you already have a world, use `open alpha` instead. `list-worlds` shows everything you've got saved.
 
 ### 2. Found a country
 
@@ -46,13 +48,13 @@ The government type is optional (defaults to `REPUBLIC`); see `governments` for 
 ### 3. Create some territory
 
 ```
-create tile_1
-create tile_2
-connect tile_1 tile_2
+create tile_1 5 5
+create tile_2 6 5
 setcountry tile_1 "Fedran Republic"
+map
 ```
 
-Nodes exist independently of countries until you assign one — `setcountry` is what actually gives a country a node (and keeps the country's node list and the node's `country` field in sync).
+Position is required — every node needs an `(x, y)` on the grid, and two nodes can't share a slot. Since `tile_2` is right next to `tile_1`, they're **automatically connected** the moment `tile_2` is created — no separate `connect` needed (that command still exists, for links that aren't grid-adjacent). `setcountry` is what actually gives a country a node (and keeps the country's node list and the node's `country` field in sync). `map` prints what you just built — see [[World Grid]] for the full picture.
 
 ### 4. Give it an economy and population
 
@@ -110,5 +112,6 @@ With no argument, this overwrites whichever file you last opened or saved to —
 ## Where to go next
 
 - [[Commands]] for everything not covered above (buildings, terrain, air force divisions, renaming worlds, etc.)
+- [[World Grid]] for the full picture on positions, auto-connecting neighbors, and the `map` command
 - [[Growth and Projections]] to understand the economic/population simulation in depth
 - [[Save System]] for the JSON format and where files are stored

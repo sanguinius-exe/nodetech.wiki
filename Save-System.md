@@ -12,7 +12,7 @@ If you pass something containing a path separator (or an absolute path) instead,
 
 ## The save/load flow
 
-- `new-world <name> [start_year]` clears the currently running world back to empty (no nodes, no countries, year `0` unless you pass a different starting year) and immediately writes it to `<name>.json` — so the file exists on disk right away, not just after your first manual `save`.
+- `new-world <name> <width> <height> [start_year]` clears the currently running world back to empty (no nodes, no countries, year `0` unless you pass a different starting year), sets the grid size, and immediately writes it to `<name>.json` — so the file exists on disk right away, not just after your first manual `save`.
 - `open <name or path>` reads a file and replaces everything in the currently running world with what's in it — nodes, countries, and the year. It also remembers the path, so a bare `save` afterward knows where to write.
 - `save [name or path]` writes the current world's full state, overwriting whatever's already there. With no argument, it reuses whatever path `open`/`new-world`/the last `save` used.
 - `list-worlds` lists every `.json` file's name (no extension) inside the save folder.
@@ -20,14 +20,16 @@ If you pass something containing a path separator (or an absolute path) instead,
 
 ## The file format
 
-A save file is one JSON object with three top-level keys: `year`, `nodes`, and `countries`.
+A save file is one JSON object with these top-level keys: `year`, `start_year`, `width`, `height`, `nodes`, and `countries`.
 
 ```jsonc
 {
   "year": 2,
+  "start_year": 0,
+  "width": 10, "height": 10,
   "nodes": {
     "tile_1": {
-      "id": "tile_1", "country": "Fedran Republic", "terrain": "HILLS",
+      "id": "tile_1", "x": 5, "y": 5, "country": "Fedran Republic", "terrain": "HILLS",
       "connected_tiles": ["tile_2"],
       "building_options": [true, false, false, false, false, false, false, false],
       "resources": [true, false, false],
@@ -69,7 +71,7 @@ A few things worth knowing if you're hand-editing a save file or writing tooling
 - **Enums are stored by name**, not number (`"HILLS"`, not `3`) — this survives reordering the enum definitions in code, but renaming a value (e.g. `HILLS` → `HIGHLANDS`) will break every save file that used the old name, since there's no migration layer.
 - **`building_options`/`resources`/`extraction_sites` are all positional**, not sets of names — index `n` corresponds to the `n`th member of that type in declaration order. Adding/removing/reordering members of any of these shifts every existing save file's flags out of alignment.
 - **An air force division's extra fields (`aircraft_type`, `equipment_rating`, `aircraft_count`, `range`) only appear when `division_type` is `"AIR_FORCE"`** — that field is what the loader branches on to decide whether to reconstruct a plain division or an air force one.
-- **Newer fields degrade gracefully**: `name`, `resources`, `extraction_sites`, `projected_population_growth_rate`, and `reserve_divisions` all have sensible defaults if missing, so a save file from before those existed will still load (missing `resources`/`extraction_sites` default to every flag `false`). Fields that were part of the format from the start don't have this safety net — a save missing one of those fails to load with a clear error rather than silently producing broken data.
+- **Newer fields degrade gracefully**: `name`, `resources`, `extraction_sites`, `projected_population_growth_rate`, `reserve_divisions`, `x`, `y`, `start_year`, `width`, and `height` all have sensible defaults if missing, so a save file from before those existed will still load (missing `resources`/`extraction_sites` default to every flag `false`; missing `x`/`y` default to `(0, 0)`; missing `width`/`height` default to a generous `100 x 100`). Fields that were part of the format from the start don't have this safety net — a save missing one of those fails to load with a clear error rather than silently producing broken data. See [[World Grid]] for the practical consequence of every legacy node defaulting to `(0, 0)`.
 - **A country's old `economic_growth_rate`/`projected_population_growth_rate` keys are just ignored, not errors**: `Country` no longer stores growth rates at all (see [[Growth and Projections]] — they're calculated live instead), so a save file from before that change still loads fine; those two keys just aren't read anymore.
 
 See [[Architecture]] for the code-level details of how this is implemented (`database.py`).

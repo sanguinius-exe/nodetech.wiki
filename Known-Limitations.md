@@ -6,7 +6,6 @@ An honest list of what nodetech doesn't do (yet), so you don't go looking for be
 
 - **No combat.** Divisions — including air force ones — can occupy the same node from opposing countries and nothing resolves the conflict. It's a logistics/data layer right now, not a battle system.
 - **No AI opponents, diplomacy, or multiplayer/networking.** It's a single local session, one player driving every side.
-- **No graphical map.** `map` prints an ASCII grid (see [[World Grid]]), but that's it — no colors, no zooming, no graphical rendering.
 - **No moving a node once placed.** Position is set once at `create` and there's no `move`/`setposition` command. Grid-neighbor auto-connection also only happens at creation time — nothing re-derives connections afterward if you manually disconnect a pair, or would reconnect them if a node could move.
 - **No diagonal adjacency.** Auto-connecting neighbors only checks the 4 orthogonal directions; diagonal neighbors need a manual `connect`.
 - **`Division.supply_requirement` and `Country.treasury`/`stability` are inert.** They're modeled fields you can set, and they persist across save/load, but nothing in the simulation currently reads or changes them based on gameplay.
@@ -23,5 +22,6 @@ An honest list of what nodetech doesn't do (yet), so you don't go looking for be
 ## Architecture
 
 - **Single global world.** The terminal manages exactly one game in memory at a time; `new-world`/`open` replace it rather than letting you juggle several loaded worlds simultaneously.
+- **The [[Web Terminal]] has no persistent state.** Reloading the page restarts the whole session from scratch and any unsaved world is gone — there's no autosave, so downloading a save before closing the tab is the only way to keep one.
 
 See [[Architecture]] for the technical reasoning behind several of these trade-offs.

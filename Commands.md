@@ -43,7 +43,7 @@ Nodes are the map tiles a country controls, and where its economy, population, a
 | --------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `create <id> <x> <y>`             | Create a new node at a grid position                                                                  |
 | `list`                            | List all nodes, with their positions                                                                  |
-| `map`                             | Print an ASCII map of the grid, with a legend                                                         |
+| `map`                             | Generate an interactive HTML map of the grid (colored by owning country) and open it in your browser  |
 | `view <id>`                       | View details of a node, including its position, economic growth rate, and projected population growth |
 | `connect <id1> <id2>`             | Connect two nodes                                                                                     |
 | `disconnect <id1> <id2>`          | Remove the connection between two nodes                                                               |

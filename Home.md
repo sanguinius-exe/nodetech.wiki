@@ -2,13 +2,14 @@
 
 **nodetech** is a terminal-based, in-memory prototype for **proppunk** — a node/tile-based strategy game where players manage countries, territory, population, economy, and military divisions entirely from a text interface. This wiki documents how to run it, what every command does, and how the underlying simulation actually works.
 
-This is a proof-of-concept for the underlying data model and simulation rules, not a finished game — there's no combat resolution, no AI, no graphics, and no multiplayer. See [[Known Limitations]] for the full list of what it deliberately doesn't do yet.
+This is a proof-of-concept for the underlying data model and simulation rules, not a finished game — there's no combat resolution, no AI, and no multiplayer. The `map` command and the [[Web Terminal]] are the only graphical pieces; everything else is still driven from a text command interface. See [[Known Limitations]] for the full list of what it deliberately doesn't do yet.
 
 ## Where to start
 
 - **[[Getting Started]]** — install it, run it, and play through your first few minutes: create a world, found a country, claim some territory, and advance a year.
+- **[[Web Terminal]]** — run the whole game in your browser instead, via Pyodide, with the map rendered inline.
 - **[[Commands]]** — the full command reference, grouped by category.
-- **[[World Grid]]** — how the map's grid works: positions, auto-connecting neighbors, and the ASCII `map` command.
+- **[[World Grid]]** — how the map's grid works: positions, auto-connecting neighbors, and the interactive HTML `map` command.
 - **[[Divisions and Military]]** — how military divisions work: names vs. IDs, the reserve system, and the air force subtype.
 - **[[Growth and Projections]]** — how population and economic growth are simulated live from GDP per capita, buildings, and resource extraction sites.
 - **[[Save System]]** — the JSON save format, where save files live, and how loading/saving actually works under the hood.

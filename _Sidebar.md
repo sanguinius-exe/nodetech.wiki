@@ -2,6 +2,7 @@
 
 - [[Home]]
 - [[Getting Started]]
+- [[Web Terminal]]
 - [[Commands]]
 - [[World Grid]]
 - [[Divisions and Military]]

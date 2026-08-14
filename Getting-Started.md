@@ -25,6 +25,10 @@ Once installed, activate the virtual environment (`source .venv/bin/activate`) a
 
 Tab-completion works for commands and most arguments (node IDs, country names, enum values, saved world names) when run in a real terminal — it won't do anything if you're piping commands in instead of typing them.
 
+### Or run it in the browser
+
+No install at all — see [[Web Terminal]] for how to run the same game client-side via Pyodide, with the map rendered inline next to the terminal.
+
 ## A first session
 
 This walks through the natural order of things: start a world, found a country, claim territory, build it up, raise a military, and let time pass. See [[Commands]] for the full reference — this page is just a guided first pass.
@@ -54,7 +58,7 @@ setcountry tile_1 "Fedran Republic"
 map
 ```
 
-Position is required — every node needs an `(x, y)` on the grid, and two nodes can't share a slot. Since `tile_2` is right next to `tile_1`, they're **automatically connected** the moment `tile_2` is created — no separate `connect` needed (that command still exists, for links that aren't grid-adjacent). `setcountry` is what actually gives a country a node (and keeps the country's node list and the node's `country` field in sync). `map` prints what you just built — see [[World Grid]] for the full picture.
+Position is required — every node needs an `(x, y)` on the grid, and two nodes can't share a slot. Since `tile_2` is right next to `tile_1`, they're **automatically connected** the moment `tile_2` is created — no separate `connect` needed (that command still exists, for links that aren't grid-adjacent). `setcountry` is what actually gives a country a node (and keeps the country's node list and the node's `country` field in sync). `map` opens an interactive view of what you just built — see [[World Grid]] for the full picture.
 
 ### 4. Give it an economy and population
 
@@ -113,5 +117,6 @@ With no argument, this overwrites whichever file you last opened or saved to —
 
 - [[Commands]] for everything not covered above (buildings, terrain, air force divisions, renaming worlds, etc.)
 - [[World Grid]] for the full picture on positions, auto-connecting neighbors, and the `map` command
+- [[Web Terminal]] to run the same game in your browser instead of the local CLI
 - [[Growth and Projections]] to understand the economic/population simulation in depth
 - [[Save System]] for the JSON format and where files are stored

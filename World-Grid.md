@@ -30,29 +30,17 @@ The grid only decides adjacency at the moment a node is created — it doesn't c
 map
 ```
 
-Prints the whole grid as ASCII, row by row, with a legend underneath:
+Writes a colored, interactive HTML map to `~/proppunk game files/map.html` and opens it in your default browser — no ASCII art or single-letter legend to decode.
 
-```
-     0  1  2  3  4  5
-  0  A  .  .  .  .  .
-  1  .  A  B  .  .  .
-  2  .  C  .  .  .  .
-  3  .  .  .  .  .  .
-  4  .  .  .  .  D  .
+- Every tile is colored by its owning country (a fixed palette, cycling after 12 countries); unclaimed and empty slots are a neutral gray.
+- Hover any tile to see its full stats — ID, position, country, terrain, population, economic output — in a side panel.
+- When nothing's hovered, that same side panel shows every country's live GDP and population instead.
+- A legend below the grid maps each color back to its country name.
 
-Legend:
-  A = armory (0, 0) - unclaimed, PLAINS
-  A = a (1, 1) - unclaimed, PLAINS
-  B = b (2, 1) - unclaimed, PLAINS
-  C = c (1, 2) - unclaimed, PLAINS
-  D = d (4, 4) - unclaimed, PLAINS
-```
-
-Each occupied slot shows the **uppercase first letter of the node's ID**; empty slots show `.`. Since it's only one letter, two nodes that start with the same letter (like `armory` and `a` above) look identical on the grid itself — that's what the legend is for, it's not just decoration. Row/column numbers along the edges let you read off coordinates directly. `view <id>` and `list` also show each node's `(x, y)` if you just need one node's position rather than the whole picture.
+If you're running the [[browser terminal|Web Terminal]] instead of the local CLI, `map` renders inline in a panel next to the terminal rather than opening a separate tab. `view <id>` and `list` still show a node's `(x, y)` in plain text if you just need one node's position without opening the map at all.
 
 ## What this doesn't do
 
 - No diagonal adjacency — only the 4 orthogonal directions auto-connect.
 - No moving a node once placed.
-- `map`'s cell only shows a single letter — for anything beyond "does this shape look right," use `view <id>` on the specific node(s) you care about.
 - A world loaded from a save file made before the grid existed defaults every node to `(0, 0)` (see [[Save System]]) — loading doesn't re-run the one-node-per-slot check that `create` does, so those nodes can end up stacked on the same slot. Nothing breaks, but `map` will only show one of them there.

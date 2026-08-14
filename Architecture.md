@@ -5,11 +5,12 @@ An overview of how the code is put together, for anyone extending it. The reposi
 ## Module layout
 
 ```
-main.py        terminal loop, command parsing/dispatch, the World container
+main.py        terminal loop, command parsing/dispatch, the World container, HTML map generation
 node.py        Node, MilitaryDeployment, Terrain, BuildingType, ResourceType, ExtractionSiteType
 country.py     Country, GovernmentType
 division.py    Division, AirForceDivision, DivisionType, ID generation
 database.py    JSON (de)serialization, save-file location/naming
+web/index.html browser terminal (Pyodide) - runs the same Python modules client-side
 ```
 
 The dependency graph is strictly one-way and acyclic: `division.py` depends on nothing else in the project; `node.py` depends on `division.py`; `country.py` depends on `division.py` and `node.py`; `database.py` depends on all three model modules; `main.py` depends on `database.py` and all three model modules. Nothing imports `main.py`.
@@ -37,6 +38,10 @@ All of these are plain `@dataclass`es with public fields, plus `get_*` accessor 
 ## Packaging
 
 A flat module layout (no `src/` package directory), declared via `pyproject.toml`'s `[tool.setuptools] py-modules`. `[project.scripts] nodetech = "main:main"` is what gives `pip install -e .` a `nodetech` console command. Targets Python 3.9+; every module opens with `from __future__ import annotations` so modern type-hint syntax (`str | None`, `list[str]`) works without requiring 3.10.
+
+## Web terminal
+
+`web/index.html` runs the exact same `main.py`/`node.py`/`country.py`/`division.py`/`database.py` client-side via [Pyodide](https://pyodide.org/) (CPython compiled to WebAssembly) — it fetches the source files, writes them into Pyodide's virtual filesystem, and imports them normally, no reimplementation involved. Commands typed into the page go straight to `run_command()`; `print()` output is redirected into the page's terminal pane via `pyodide.setStdout`. Since there's no real browser to shell out to inside the sandbox, `webbrowser.open()` is monkeypatched to splice the map's generated HTML directly into a panel on the page instead of opening a new tab — which only works because the map's CSS is scoped to an embeddable `.map-page` class rather than a bare `body` selector. See [[Web Terminal]] for what this looks like to a player, and the repository's ARCHITECTURE.md for the full implementation detail.
 
 ## Design decisions worth knowing about
 

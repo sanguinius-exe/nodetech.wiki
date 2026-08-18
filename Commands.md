@@ -47,7 +47,10 @@ Nodes are the map tiles a country controls, and where its economy, population, a
 | `view <id>`                       | View details of a node, including its position, economic growth rate, and projected population growth |
 | `connect <id1> <id2>`             | Connect two nodes                                                                                     |
 | `disconnect <id1> <id2>`          | Remove the connection between two nodes                                                               |
+| `build-railroad <id1> <id2>`      | Build a railroad along an existing connection — see [[Supply and Logistics]]                          |
+| `remove-railroad <id1> <id2>`     | Remove the railroad between two nodes (leaves the underlying connection intact)                       |
 | `setcountry <id> <country>`       | Set a node's controlling country                                                                      |
+| `unsetcountry <id>`               | Clear a node's controlling country, making it unclaimed                                               |
 | `setterrain <id> <terrain>`       | Set terrain type                                                                                      |
 | `setpopulation <id> <population>` | Set a node's population                                                                               |
 | `setpopgrowth <id> <rate>`        | Set a node's population growth rate                                                                   |
@@ -59,7 +62,7 @@ Nodes are the map tiles a country controls, and where its economy, population, a
 | `build-extraction <id> <site>`    | Build an extraction site — only allowed if the node has the resource that site requires               |
 | `unbuild-extraction <id> <site>`  | Remove an extraction site                                                                             |
 
-A node's position is **required at creation and can't be changed afterward**; `create` rejects an out-of-bounds or already-occupied position. Creating a node **automatically connects it** to any existing node in an orthogonally adjacent slot — see [[World Grid]].
+A node's position is **required at creation and can't be changed afterward**; `create` rejects an out-of-bounds or already-occupied position. Creating a node **automatically connects it** to any existing node in an orthogonally adjacent slot — see [[World Grid]]. Railroads run along existing connections and matter for supply pooling — see [[Supply and Logistics]].
 
 A node's **economic growth rate isn't set manually** — see [[Growth and Projections]] for how it's calculated live from GDP per capita, buildings, and extraction sites.
 
@@ -67,7 +70,7 @@ A node's **economic growth rate isn't set manually** — see [[Growth and Projec
 
 ## Military
 
-See [[Divisions and Military]] for a deeper explanation of names vs. IDs, the reserve system, and air force divisions.
+See [[Divisions and Military]] for a deeper explanation of names vs. IDs, the reserve system, and air force divisions, and [[Combat and Diplomacy]] for how `move-division`/`group-attack` actually resolve a fight.
 
 | Command                                                                                                                     | Description                                                             |
 | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
@@ -76,11 +79,25 @@ See [[Divisions and Military]] for a deeper explanation of names vs. IDs, the re
 | `create-airforce-division <country> <name> <manpower> <supply> <aircraft_type> <equipment_rating> <aircraft_count> <range>` | Create a named air force division in reserve                            |
 | `deploy-airforce <id> <country> <name> <manpower> <supply> <aircraft_type> <equipment_rating> <aircraft_count> <range>`     | Create a named air force division and deploy it directly to a node      |
 | `deploy-reserve <country> <name> <id>`                                                                                      | Deploy an existing reserve division (by name) to a node                 |
+| `move-division <country> <name> <destination_id>`                                                                          | Move a division to another node — attacks instead if the destination is enemy territory you're at war with |
+| `group-attack <country> <origin_id> <destination_id>`                                                                      | Attack enemy territory with every division a country has at one node, as a single force |
+| `set-equipment <country> <name> <rating>`                                                                                  | Set a division's equipment cap (current rating climbs toward it with supply — see [[Supply and Logistics]]) |
+| `recover <country> <name>`                                                                                                 | Instantly restore a division to full manpower, morale, and equipment    |
 | `country-divisions <country>`                                                                                               | List all of a country's divisions, deployed and in reserve              |
+
+## Diplomacy & war
+
+See [[Combat and Diplomacy]] for how an attack is actually resolved (terrain, strength, casualties).
+
+| Command                                | Description                             |
+| --------------------------------------- | ---------------------------------------- |
+| `declare-war <country_a> <country_b>`   | Put two countries at war                 |
+| `make-peace <country_a> <country_b>`    | End a war between two countries          |
+| `wars`                                  | List every war currently in progress     |
 
 ## World & simulation
 
-See [[Growth and Projections]] for how the growth math and projections actually work.
+See [[Growth and Projections]] for how the growth math and projections actually work, and [[Supply and Logistics]] for `apply-supply`.
 
 | Command           | Description                                                                                                                                   |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -88,8 +105,12 @@ See [[Growth and Projections]] for how the growth math and projections actually 
 | `world divisions` | List every country's divisions (deployed and in reserve), grouped by country                                                                  |
 | `projections`     | List every country's economic growth rate and projected population growth rate (calculated live)                                              |
 | `advance-year`    | Advance the game by one year                                                                                                                  |
+| `set-year <year>` | Set the current year directly, without simulating anything in between                                                                         |
 | `year`            | Show the current year and how many years have passed since the world started                                                                  |
 | `forceupdate`     | Recalculate every country's GDP and population from its nodes, without advancing the year (growth rates are already live and don't need this) |
+| `apply-supply`    | Run one supply iteration without advancing the year — see [[Supply and Logistics]]                                                            |
+| `export-country <country> [path]` | Export a country's nodes, GDP, population, and divisions as a `.md` report                                                    |
+| `export-world [path]`             | Export every country's summary stats (and any wars) as a `.md` report                                                         |
 
 ## Reference lists
 

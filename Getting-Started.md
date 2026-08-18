@@ -29,6 +29,10 @@ Tab-completion works for commands and most arguments (node IDs, country names, e
 
 No install at all — see [[Web Terminal]] for how to run the same game client-side via Pyodide, with the map rendered inline next to the terminal.
 
+### Or play it on Discord
+
+If you want a shared world other people can act on too, rather than a local session just for you, see [[Discord Bot]] instead — one world per Discord server, with slash commands standing in for everything below.
+
 ## A first session
 
 This walks through the natural order of things: start a world, found a country, claim territory, build it up, raise a military, and let time pass. See [[Commands]] for the full reference — this page is just a guided first pass.
@@ -93,7 +97,7 @@ Or skip the reserve and deploy directly in one step:
 deploy tile_1 "Fedran Republic" "2nd Artillery" artillery 300 10
 ```
 
-See [[Divisions and Military]] for the reserve system and the air force subtype.
+See [[Divisions and Military]] for the reserve system and the air force subtype. Every division starts at `50.0` equipment (raise the cap with `set-equipment`), and its `supply_requirement` (the last number in both commands above) is checked against its node's supply once a year — see [[Supply and Logistics]]. Once two countries are at war, moving or attacking into each other's territory resolves an actual fight — see [[Combat and Diplomacy]].
 
 ### 7. Let time pass
 

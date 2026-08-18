@@ -24,6 +24,10 @@ This is the part that changed how `connect` behaves: **creating a node automatic
 
 The grid only decides adjacency at the moment a node is created — it doesn't continuously enforce or recompute `connected_tiles` afterward, so nothing breaks if you manually disconnect two grid-adjacent nodes.
 
+## Railroads
+
+A railroad always runs *along* an existing connection — `build-railroad <id1> <id2>` refuses if the two nodes aren't already `connect`ed, and `disconnect` removes any railroad on that link at the same time (a railroad can't outlive the connection it's on). Railroads aren't cosmetic: they're what lets a country pool supply across a wider network instead of every division being limited to its own tile's output — see [[Supply and Logistics]].
+
 ## Seeing the grid: `map`
 
 ```
@@ -32,12 +36,12 @@ map
 
 Writes a colored, interactive HTML map to `~/proppunk game files/map.html` and opens it in your default browser — no ASCII art or single-letter legend to decode.
 
-- Every tile is colored by its owning country (a fixed palette, cycling after 12 countries); unclaimed and empty slots are a neutral gray.
+- Every tile is colored by its owning country, picked from a 30-color palette so that two countries whose territory actually touches somewhere on the grid never get the same color (a graph-coloring assignment, not a naive cycle-by-creation-order — see [[Architecture]]); unclaimed and empty slots are a neutral gray.
 - Hover any tile to see its full stats — ID, position, country, terrain, population, economic output — in a side panel.
 - When nothing's hovered, that same side panel shows every country's live GDP and population instead.
 - A legend below the grid maps each color back to its country name.
 
-If you're running the [[browser terminal|Web Terminal]] instead of the local CLI, `map` renders inline in a panel next to the terminal rather than opening a separate tab. `view <id>` and `list` still show a node's `(x, y)` in plain text if you just need one node's position without opening the map at all.
+If you're running the [[browser terminal|Web Terminal]] instead of the local CLI, `map` renders inline next to the terminal rather than opening a separate tab, with pan/zoom and a railroad overlay toggle — see [[Web Terminal]] for what that adds. `view <id>` and `list` still show a node's `(x, y)` in plain text if you just need one node's position without opening the map at all.
 
 ## What this doesn't do
 

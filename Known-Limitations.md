@@ -4,11 +4,11 @@ An honest list of what nodetech doesn't do (yet), so you don't go looking for be
 
 ## Gameplay
 
-- **No combat.** Divisions — including air force ones — can occupy the same node from opposing countries and nothing resolves the conflict. It's a logistics/data layer right now, not a battle system.
-- **No AI opponents, diplomacy, or multiplayer/networking.** It's a single local session, one player driving every side.
+- **Combat has no siege or occupation state.** `move-division`/`group-attack` resolve a fight immediately, in one exchange (see [[Combat and Diplomacy]]) — there's no "under siege" status, no multi-turn battles, and a node that survives an attack is back to normal until someone attacks it again.
+- **No AI opponents.** Declaring war, moving divisions, and everything else is up to the players on both sides — there's no computer-controlled country.
 - **No moving a node once placed.** Position is set once at `create` and there's no `move`/`setposition` command. Grid-neighbor auto-connection also only happens at creation time — nothing re-derives connections afterward if you manually disconnect a pair, or would reconnect them if a node could move.
 - **No diagonal adjacency.** Auto-connecting neighbors only checks the 4 orthogonal directions; diagonal neighbors need a manual `connect`.
-- **`Division.supply_requirement` and `Country.treasury`/`stability` are inert.** They're modeled fields you can set, and they persist across save/load, but nothing in the simulation currently reads or changes them based on gameplay.
+- **`Country.treasury`/`stability` are inert.** Modeled fields you can set, and they persist across save/load, but nothing in the simulation currently reads or changes them based on gameplay. `Division.supply_requirement`, in contrast, is live now — see [[Supply and Logistics]].
 - **A country's GDP/population are eventually-consistent, not live.** They're cached snapshots, refreshed only by `advance-year` or `forceupdate` (see [[Growth and Projections]]). If you `seteconomy` a node or reassign it between countries, `world status`/`country-status` can show stale numbers until one of those two commands runs. Growth rates (`projections`, `view-country`) don't have this problem — they're always computed live.
 - **No validation that a country's node list matches reality.** It's kept in sync by `setcountry` alone; nothing elsewhere double-checks it against each node's own `country` field.
 - **Resources aren't tied to terrain or generated procedurally.** `addresource`/`removeresource` set them directly — a desert node can have `OIL_GAS` if you say so. There's no simulation linking resource placement to terrain type or any kind of world generation.
@@ -21,7 +21,7 @@ An honest list of what nodetech doesn't do (yet), so you don't go looking for be
 
 ## Architecture
 
-- **Single global world.** The terminal manages exactly one game in memory at a time; `new-world`/`open` replace it rather than letting you juggle several loaded worlds simultaneously.
-- **The [[Web Terminal]] has no persistent state.** Reloading the page restarts the whole session from scratch and any unsaved world is gone — there's no autosave, so downloading a save before closing the tab is the only way to keep one.
+- **Single global world, in the CLI and web terminal.** Each manages exactly one game in memory at a time; `new-world`/`open` replace it rather than letting you juggle several loaded worlds simultaneously. The [[Discord Bot]] is the exception — it holds one world per Discord server at once, and does support multiple people acting on the same world concurrently (still no AI, though — every side is still a real player).
+- **The [[Web Terminal]] has no persistent state.** Reloading the page restarts the whole session from scratch and any unsaved world is gone — there's no autosave, so downloading a save before closing the tab is the only way to keep one. The Discord bot doesn't have this problem — it auto-saves to disk after every command.
 
 See [[Architecture]] for the technical reasoning behind several of these trade-offs.

@@ -8,14 +8,18 @@
 | --- | --- | --- |
 | `name` | all | Player-given, and the **primary way you refer to a division** in commands |
 | `id` | all | Internal identifier, auto-generated — see below |
-| `manpower` | all | Number of men in the division |
-| `supply_requirement` | all | Modeled but not yet consumed by any game logic |
-| `morale` | all | Defaults to `100.0` |
+| `manpower` | all | Number of men currently in the division — reduced by combat losses, see [[Combat and Diplomacy]] |
+| `max_manpower` | all | What it was raised at; what `recover` restores `manpower` to |
+| `supply_requirement` | all | How much supply it needs each year — checked against the node it's on (pooled across its rail network) every `advance-year`/`apply-supply`; a shortfall dings morale and equipment, full coverage recovers equipment. See [[Supply and Logistics]] |
+| `morale` | all | Defaults to `100.0`; reduced by combat losses and supply shortfalls |
+| `equipment_rating` | all | Current gear condition, defaults to `50.0` for every division type including air force; feeds directly into combat strength |
+| `equipment_cap` | all | The ceiling `equipment_rating` can recover toward (raise it with `set-equipment`), defaults to `50.0` |
 | `location` | all | The node it's stationed on, or nothing if it's in reserve |
 | `aircraft_type` | air force only | e.g. `"F-16"` — free text |
-| `equipment_rating` | air force only | A number you define the scale for |
 | `aircraft_count` | air force only | Number of aircraft in the division |
 | `range` | air force only | Operational range |
+
+Air force divisions are the one type where `equipment_rating` is a **required argument at creation** (`create-airforce-division`/`deploy-airforce`) rather than defaulting to `50.0` — the division starts right at its own cap, same as any other manually-set equipment rating.
 
 ## Names vs. IDs
 
@@ -35,6 +39,11 @@ If you don't need the two-step flow, `deploy`/`deploy-airforce` create and place
 
 A `MilitaryDeployment`'s `country` field is the country that deployed those divisions — it does **not** have to match the node's own `country` (its owner). A country can deploy divisions onto territory it doesn't control (an invasion force, for instance). `country-divisions`/`world divisions` follow the deploying country, not node ownership, when listing where a country's forces are.
 
-## What's *not* modeled
+## Fighting and supplying divisions
 
-There's no combat. Two countries can have divisions sitting on the exact same node and nothing resolves the conflict — it's purely a data/logistics layer right now, not a battle system. `supply_requirement` is tracked per division but nothing currently consumes or checks it. See [[Known Limitations]] for the full list.
+Two countries *can* still have divisions sitting on the exact same node with nothing happening — deployment alone doesn't force a fight. But `move-division`/`group-attack` will resolve one immediately if you move onto (or attack) enemy territory while at war with them, and every division's `supply_requirement` is checked against its node's supply once a year (or on demand). Both are big enough topics to get their own pages:
+
+- [[Combat and Diplomacy]] — declaring war, how `move-division`/`group-attack` decide whether something's an attack, and exactly how `resolve_combat` turns manpower/morale/equipment/terrain into casualties.
+- [[Supply and Logistics]] — where a node's supply comes from, how railroads pool it across a country's network, and what happens to a division that comes up short.
+
+See [[Known Limitations]] for what's still genuinely unmodeled (there's no siege/occupation state, for instance — a fight resolves in one exchange, nothing tracks a node as "under siege" between turns).
